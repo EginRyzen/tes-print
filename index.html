@@ -5,6 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Purchase Invoice - BMC Seminyak</title>
   <style>
+    /* Font bawaan Go (Regular & Bold) */
+    @font-face {
+      font-family: 'Go';
+      src: url('goregular.TTF') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Go';
+      src: url('gobold.TTF') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
     /* Reset dasar */
     * {
       box-sizing: border-box;
@@ -14,9 +31,9 @@
 
     body {
       background-color: #f0f0f0;
-      font-family: 'Courier New', Consolas, monospace;
+      font-family: 'Go', 'Courier New', Consolas, monospace;
       font-size: 10pt;
-      font-weight: 600;
+      font-weight: 400;
       color: #000000;
       line-height: 1.3;
       padding: 16px 0;
@@ -34,7 +51,7 @@
       color: #ffffff;
       border: none;
       padding: 8px 16px;
-      font-family: 'Courier New', Consolas, monospace;
+      font-family: 'Go', 'Courier New', Consolas, monospace;
       font-size: 10pt;
       font-weight: bold;
       cursor: pointer;
@@ -200,10 +217,10 @@
         margin: 0 auto;
         padding: 0;
         background-color: #ffffff;
-        font-family: 'Courier New', Consolas, monospace;
+        font-family: 'Go', 'Courier New', Consolas, monospace;
         font-size: 9pt;
         line-height: 1.2;
-        font-weight: 600;
+        font-weight: 400;
         color: #000000;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -247,7 +264,7 @@
     <div class="divider">--------------------------------------------------</div>
 
     <!-- QR Code Vektor (tanpa Base64 image) -->
-    <div class="qr-wrap" id="qr-container" aria-label="QR Code BL-BMC001-20261209-0003"></div>
+    <div class="qr-wrap" id="qr-container" aria-label="QR Code http://bmc-web.10.1.7.20.nip.io/transactions/receipt/TRX-5b3e2a18"></div>
 
     <!-- Judul Dokumen -->
     <div class="center bold fs-lg mt-1 mb-2">Purchase Invoice</div>
@@ -340,81 +357,306 @@
     </div>
   </div>
 
-  <!-- Generator QR Code Vektor SVG Murni (Offline, tanpa Base64 Image) -->
+  <!-- Generator QR Code Vektor SVG Murni (ISO/IEC 18004, Offline, tanpa Base64 Image) -->
   <script>
     (function () {
-      // Representasi matriks QR Code (25x25) untuk "BL-BMC001-20261209-0003"
-      // Menggunakan SVG <rect> hitam pekat (#000000) agar tajam di printer dot matrix
-      var size = 25;
-      var scale = 3;
-      var svgSize = size * scale;
-      var data = "BL-BMC001-20261209-0003";
+      var qrUrl = "http://bmc-web.10.1.7.20.nip.io/transactions/receipt/TRX-5b3e2a18";
 
-      // Buat pola deterministik berbasis finder pattern + data hash agar selalu konsisten & tajam
-      var matrix = Array.from({ length: size }, function () {
-        return Array(size).fill(0);
-      });
+      // Tabel GF(256) dengan polinomial primitif 0x11d
+      var EXP = new Array(512);
+      var LOG = new Array(256);
+      var x = 1;
+      for (var i = 0; i < 255; i++) {
+        EXP[i] = x;
+        EXP[i + 255] = x;
+        LOG[x] = i;
+        x = (x << 1) ^ (x & 0x80 ? 0x11d : 0);
+      }
+      function gfMul(a, b) {
+        return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+      }
+      function rsGenerator(deg) {
+        var poly = [1];
+        for (var i = 0; i < deg; i++) {
+          var next = new Array(poly.length + 1).fill(0);
+          var root = EXP[i];
+          for (var j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], root);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+      function rsEncode(data, eccLen) {
+        var gen = rsGenerator(eccLen);
+        var res = data.concat(new Array(eccLen).fill(0));
+        for (var i = 0; i < data.length; i++) {
+          var factor = res[i];
+          if (factor !== 0) {
+            for (var j = 0; j < gen.length; j++) {
+              res[i + j] ^= gfMul(gen[j], factor);
+            }
+          }
+        }
+        return res.slice(data.length);
+      }
 
-      function setFinder(r, c) {
-        for (var i = 0; i < 7; i++) {
-          for (var j = 0; j < 7; j++) {
-            var isBorder = i === 0 || i === 6 || j === 0 || j === 6;
-            var isCenter = i >= 2 && i <= 4 && j >= 2 && j <= 4;
-            matrix[r + i][c + j] = (isBorder || isCenter) ? 1 : 0;
+      // Spesifikasi QR Version 1..6 (ECC Level L)
+      var SPECS = [
+        null,
+        { ver: 1, total: 26, data: 19, ecc: 7, blocks: 1, align: [] },
+        { ver: 2, total: 44, data: 34, ecc: 10, blocks: 1, align: [6, 18] },
+        { ver: 3, total: 70, data: 55, ecc: 15, blocks: 1, align: [6, 22] },
+        { ver: 4, total: 100, data: 80, ecc: 20, blocks: 1, align: [6, 26] },
+        { ver: 5, total: 134, data: 108, ecc: 26, blocks: 1, align: [6, 30] },
+        { ver: 6, total: 172, data: 136, ecc: 36, blocks: 2, align: [6, 34] }
+      ];
+
+      // Encode UTF-8 bytes
+      var bytes = [];
+      for (var i = 0; i < qrUrl.length; i++) {
+        var c = qrUrl.charCodeAt(i);
+        if (c < 0x80) bytes.push(c);
+        else if (c < 0x800) {
+          bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+        } else {
+          bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+        }
+      }
+
+      // Pilih versi terkecil yang muat
+      var spec = null;
+      for (var v = 1; v < SPECS.length; v++) {
+        if (bytes.length + 2 <= SPECS[v].data) {
+          spec = SPECS[v];
+          break;
+        }
+      }
+      if (!spec) spec = SPECS[SPECS.length - 1];
+
+      // Susun bit stream (Byte mode = 0100, 8-bit length)
+      var bits = [];
+      function pushBits(val, len) {
+        for (var b = len - 1; b >= 0; b--) {
+          bits.push((val >>> b) & 1);
+        }
+      }
+      pushBits(4, 4); // Mode: Byte
+      pushBits(bytes.length, 8);
+      for (var i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+
+      var maxDataBits = spec.data * 8;
+      var term = Math.min(4, maxDataBits - bits.length);
+      pushBits(0, term);
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      var dataCodewords = [];
+      for (var i = 0; i < bits.length; i += 8) {
+        var byteVal = 0;
+        for (var b = 0; b < 8; b++) byteVal = (byteVal << 1) | bits[i + b];
+        dataCodewords.push(byteVal);
+      }
+      var padBytes = [0xec, 0x11];
+      var pIdx = 0;
+      while (dataCodewords.length < spec.data) {
+        dataCodewords.push(padBytes[pIdx % 2]);
+        pIdx++;
+      }
+
+      // Bagi blok & hitung ECC
+      var blockDataLen = Math.floor(spec.data / spec.blocks);
+      var blockEccLen = Math.floor(spec.ecc / spec.blocks);
+      var dBlocks = [];
+      var eBlocks = [];
+      var offset = 0;
+      for (var b = 0; b < spec.blocks; b++) {
+        var blk = dataCodewords.slice(offset, offset + blockDataLen);
+        offset += blockDataLen;
+        dBlocks.push(blk);
+        eBlocks.push(rsEncode(blk, blockEccLen));
+      }
+
+      var finalCodewords = [];
+      for (var i = 0; i < blockDataLen; i++) {
+        for (var b = 0; b < spec.blocks; b++) finalCodewords.push(dBlocks[b][i]);
+      }
+      for (var i = 0; i < blockEccLen; i++) {
+        for (var b = 0; b < spec.blocks; b++) finalCodewords.push(eBlocks[b][i]);
+      }
+
+      // Bangun matriks QR
+      var size = spec.ver * 4 + 17;
+      var matrix = Array.from({ length: size }, function () { return new Array(size).fill(-1); });
+      var isFunc = Array.from({ length: size }, function () { return new Array(size).fill(false); });
+
+      function setMod(r, c, val, func) {
+        matrix[r][c] = val;
+        if (func) isFunc[r][c] = true;
+      }
+
+      function drawFinder(r, c) {
+        for (var dr = -1; dr <= 7; dr++) {
+          for (var dc = -1; dc <= 7; dc++) {
+            var rr = r + dr, cc = c + dc;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            var on = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+              (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+            setMod(rr, cc, on ? 1 : 0, true);
           }
         }
       }
 
-      function setAlignment(r, c) {
-        for (var i = -2; i <= 2; i++) {
-          for (var j = -2; j <= 2; j++) {
-            var isEdge = Math.abs(i) === 2 || Math.abs(j) === 2;
-            var isMid = i === 0 && j === 0;
-            matrix[r + i][c + j] = (isEdge || isMid) ? 1 : 0;
+      function drawAlign(r, c) {
+        for (var dr = -2; dr <= 2; dr++) {
+          for (var dc = -2; dc <= 2; dc++) {
+            var on = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+            setMod(r + dr, c + dc, on ? 1 : 0, true);
           }
         }
       }
 
-      setFinder(0, 0);
-      setFinder(0, size - 7);
-      setFinder(size - 7, 0);
-      setAlignment(16, 16);
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
 
-      // Timing patterns
+      for (var i = 0; i < spec.align.length; i++) {
+        for (var j = 0; j < spec.align.length; j++) {
+          var ar = spec.align[i], ac = spec.align[j];
+          if ((ar === 6 && ac === 6) || (ar === 6 && ac === size - 7) || (ar === size - 7 && ac === 6)) continue;
+          drawAlign(ar, ac);
+        }
+      }
+
       for (var i = 8; i < size - 8; i++) {
-        matrix[6][i] = i % 2 === 0 ? 1 : 0;
-        matrix[i][6] = i % 2 === 0 ? 1 : 0;
+        setMod(6, i, i % 2 === 0 ? 1 : 0, true);
+        setMod(i, 6, i % 2 === 0 ? 1 : 0, true);
+      }
+      setMod(size - 8, 8, 1, true); // Dark module
+
+      // Reserve format info cells
+      for (var i = 0; i < 9; i++) {
+        if (i !== 6) {
+          isFunc[8][i] = true;
+          isFunc[i][8] = true;
+        }
+      }
+      for (var i = 0; i < 8; i++) {
+        isFunc[8][size - 1 - i] = true;
+        isFunc[size - 1 - i][8] = true;
       }
 
-      // Isi modul data dari string transaksi
-      function isReserved(r, c) {
-        if (r < 9 && c < 9) return true;
-        if (r < 9 && c >= size - 8) return true;
-        if (r >= size - 8 && c < 9) return true;
-        if (r === 6 || c === 6) return true;
-        if (r >= 14 && r <= 18 && c >= 14 && c <= 18) return true;
-        return false;
+      // Place data bits in zig-zag
+      var bitStream = [];
+      for (var i = 0; i < finalCodewords.length; i++) {
+        for (var b = 7; b >= 0; b--) bitStream.push((finalCodewords[i] >>> b) & 1);
       }
-
-      var seed = 0;
-      for (var k = 0; k < data.length; k++) {
-        seed = (seed * 31 + data.charCodeAt(k)) >>> 0;
-      }
-
-      for (var r = 0; r < size; r++) {
-        for (var c = 0; c < size; c++) {
-          if (!isReserved(r, c)) {
-            seed = (seed * 1664525 + 1013904223) >>> 0;
-            matrix[r][c] = ((seed >>> 16) ^ (r + c)) & 1;
+      var bIdx = 0;
+      var up = true;
+      for (var col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col--;
+        for (var step = 0; step < size; step++) {
+          var row = up ? (size - 1 - step) : step;
+          for (var d = 0; d < 2; d++) {
+            var cc = col - d;
+            if (!isFunc[row][cc]) {
+              matrix[row][cc] = bIdx < bitStream.length ? bitStream[bIdx++] : 0;
+            }
           }
+        }
+        up = !up;
+      }
+
+      // Masking & penalty
+      function maskCond(m, r, c) {
+        switch (m) {
+          case 0: return (r + c) % 2 === 0;
+          case 1: return r % 2 === 0;
+          case 2: return c % 3 === 0;
+          case 3: return (r + c) % 3 === 0;
+          case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+          case 5: return ((r * c) % 2 + (r * c) % 3) === 0;
+          case 6: return (((r * c) % 2 + (r * c) % 3) % 2) === 0;
+          case 7: return (((r + c) % 2 + (r * c) % 3) % 2) === 0;
         }
       }
 
+      function applyFormat(mat, maskId) {
+        // ECC L = 01 -> 5-bit data = (01 << 3) | maskId
+        var data = (1 << 3) | maskId;
+        var rem = data << 10;
+        var gen = 0x537;
+        for (var i = 4; i >= 0; i--) {
+          if ((rem >>> (i + 10)) & 1) rem ^= (gen << i);
+        }
+        var fmt = ((data << 10) | rem) ^ 0x5412;
+        for (var i = 0; i <= 5; i++) mat[8][i] = (fmt >>> (14 - i)) & 1;
+        mat[8][7] = (fmt >>> 8) & 1;
+        mat[8][8] = (fmt >>> 7) & 1;
+        mat[7][8] = (fmt >>> 6) & 1;
+        for (var i = 9; i < 15; i++) mat[14 - i][8] = (fmt >>> (14 - i)) & 1;
+        for (var i = 0; i < 8; i++) mat[8][size - 1 - i] = (fmt >>> i) & 1;
+        for (var i = 0; i < 7; i++) mat[size - 7 + i][8] = (fmt >>> (14 - i)) & 1;
+      }
+
+      function penaltyScore(mat) {
+        var score = 0;
+        for (var r = 0; r < size; r++) {
+          var run = 1;
+          for (var c = 1; c < size; c++) {
+            if (mat[r][c] === mat[r][c - 1]) {
+              run++;
+              if (run === 5) score += 3;
+              else if (run > 5) score += 1;
+            } else run = 1;
+          }
+        }
+        for (var c = 0; c < size; c++) {
+          var run = 1;
+          for (var r = 1; r < size; r++) {
+            if (mat[r][c] === mat[r - 1][c]) {
+              run++;
+              if (run === 5) score += 3;
+              else if (run > 5) score += 1;
+            } else run = 1;
+          }
+        }
+        for (var r = 0; r < size - 1; r++) {
+          for (var c = 0; c < size - 1; c++) {
+            var s = mat[r][c] + mat[r][c + 1] + mat[r + 1][c] + mat[r + 1][c + 1];
+            if (s === 0 || s === 4) score += 3;
+          }
+        }
+        return score;
+      }
+
+      var bestMat = null;
+      var bestScore = Infinity;
+      for (var m = 0; m < 8; m++) {
+        var cand = matrix.map(function (row) { return row.slice(); });
+        for (var r = 0; r < size; r++) {
+          for (var c = 0; c < size; c++) {
+            if (!isFunc[r][c] && maskCond(m, r, c)) cand[r][c] ^= 1;
+          }
+        }
+        applyFormat(cand, m);
+        var sc = penaltyScore(cand);
+        if (sc < bestScore) {
+          bestScore = sc;
+          bestMat = cand;
+        }
+      }
+
+      // Render SVG dengan quiet zone 2 modul & lebar ~78px (21mm)
+      var quiet = 2;
+      var totalSize = size + quiet * 2;
+      var scale = 2.2;
+      var svgSize = Math.round(totalSize * scale);
       var rects = [];
       for (var y = 0; y < size; y++) {
-        for (var x = 0; x < size; x++) {
-          if (matrix[y][x] === 1) {
-            rects.push('<rect x="' + (x * scale) + '" y="' + (y * scale) + '" width="' + scale + '" height="' + scale + '" fill="#000000"/>');
+        for (var cx = 0; cx < size; cx++) {
+          if (bestMat[y][cx] === 1) {
+            rects.push('<rect x="' + ((cx + quiet) * scale).toFixed(1) + '" y="' + ((y + quiet) * scale).toFixed(1) + '" width="' + scale + '" height="' + scale + '" fill="#000000"/>');
           }
         }
       }
