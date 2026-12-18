@@ -33,7 +33,10 @@
       background-color: #f0f0f0;
       font-family: 'Go', 'Courier New', Consolas, monospace;
       font-size: 10pt;
-      font-weight: 400;
+      font-weight: 600;
+      font-synthesis: weight;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
       color: #000000;
       line-height: 1.3;
       padding: 16px 0;
@@ -41,7 +44,7 @@
 
     /* Toolbar preview di layar (disembunyikan saat print) */
     .no-print {
-      width: 68mm;
+      width: 71mm;
       margin: 0 auto 12px auto;
       text-align: center;
     }
@@ -62,9 +65,9 @@
       background-color: #222222;
     }
 
-    /* Kontainer struk: area cetak 68mm untuk kertas 76 x 297 mm */
+    /* Kontainer struk: area cetak 71mm untuk kertas 76 x 297 mm */
     .receipt {
-      width: 68mm;
+      width: 71mm;
       margin: 0 auto;
       background-color: #ffffff;
       padding: 4mm 0;
@@ -89,8 +92,8 @@
     }
 
     .fs-sm {
-      font-size: 7.5pt;
-      line-height: 1.18;
+      font-size: 8pt;
+      line-height: 1.2;
     }
 
     .fs-md {
@@ -138,11 +141,12 @@
       margin: 1.5mm 0;
     }
 
-    /* Info transaksi (1 baris penuh di lebar 68mm) */
+    /* Info transaksi (1 baris penuh di lebar 71mm, tidak melebihi batas kanan) */
     .info-row {
-      margin-bottom: 1mm;
-      font-size: 7.5pt;
-      letter-spacing: -0.2px;
+      margin-bottom: 1.2mm;
+      font-size: 7.7pt;
+      font-weight: 600;
+      letter-spacing: normal;
       white-space: nowrap;
     }
 
@@ -213,14 +217,17 @@
       }
 
       body {
-        width: 68mm;
+        width: 71mm;
         margin: 0 auto;
         padding: 0;
         background-color: #ffffff;
         font-family: 'Go', 'Courier New', Consolas, monospace;
         font-size: 9pt;
-        line-height: 1.2;
-        font-weight: 400;
+        line-height: 1.22;
+        font-weight: 600;
+        font-synthesis: weight;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
         color: #000000;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -231,7 +238,7 @@
       }
 
       .receipt {
-        width: 68mm;
+        width: 71mm;
         margin: 0 auto;
         padding: 1mm 0;
         page-break-inside: avoid;
