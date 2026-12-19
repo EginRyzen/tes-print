@@ -31,7 +31,7 @@
 
     body {
       background-color: #f0f0f0;
-      font-family: 'Go', 'Courier New', Consolas, monospace;
+      font-family: Arial, Helvetica, sans-serif;
       font-size: 10pt;
       font-weight: 600;
       font-synthesis: weight;
@@ -54,7 +54,7 @@
       color: #ffffff;
       border: none;
       padding: 8px 16px;
-      font-family: 'Go', 'Courier New', Consolas, monospace;
+      font-family: Arial, Helvetica, sans-serif;
       font-size: 10pt;
       font-weight: bold;
       cursor: pointer;
@@ -109,15 +109,15 @@
     .mb-1 { margin-bottom: 1.2mm; }
     .mb-2 { margin-bottom: 2mm; }
 
-    /* Garis pemisah teks murni (tanpa border CSS tipis) */
+    /* Garis pemisah putus-putus penuh selebar area struk */
     .divider {
       width: 100%;
-      overflow: hidden;
-      white-space: nowrap;
-      font-size: 8.5pt;
-      font-weight: bold;
-      letter-spacing: 0;
-      margin: 1.5mm 0;
+      height: 0;
+      border-top: 1.5px dashed #000000;
+      font-size: 0;
+      line-height: 0;
+      color: transparent;
+      margin: 2mm 0;
       user-select: none;
     }
 
@@ -144,7 +144,7 @@
     /* Info transaksi (1 baris penuh di lebar 71mm, tidak melebihi batas kanan) */
     .info-row {
       margin-bottom: 1.2mm;
-      font-size: 7.7pt;
+      font-size: 8.5pt;
       font-weight: 600;
       letter-spacing: normal;
       white-space: nowrap;
@@ -221,7 +221,7 @@
         margin: 0 auto;
         padding: 0;
         background-color: #ffffff;
-        font-family: 'Go', 'Courier New', Consolas, monospace;
+        font-family: Arial, Helvetica, sans-serif;
         font-size: 9pt;
         line-height: 1.22;
         font-weight: 600;
